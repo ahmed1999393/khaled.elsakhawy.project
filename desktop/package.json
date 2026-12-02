@@ -1,0 +1,39 @@
+{
+  "name": "ar-tv-desktop",
+  "version": "4.2.0",
+  "description": "AR TV Player — Windows Desktop IPTV Player (Direct HTTP + MAC License)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.artv.streamplayer.desktop",
+    "productName": "AR TV Player",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web-dist/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "artifactName": "AR-TV-v4.2-Windows-Portable.exe"
+    }
+  }
+}

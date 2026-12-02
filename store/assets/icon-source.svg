@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b0610"/>
+      <stop offset="55%" stop-color="#0a0e1d"/>
+      <stop offset="100%" stop-color="#070914"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="url(#accent)" stroke-width="14"/>
+  <polygon points="216,154 344,230 216,306" fill="url(#accent)"/>
+  <text x="256" y="404" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="84" font-weight="900" fill="#ffffff" letter-spacing="4">AR TV</text>
+</svg>

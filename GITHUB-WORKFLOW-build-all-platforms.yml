@@ -1,0 +1,163 @@
+name: Build All Platforms (Android APK + Windows EXE + LG webOS + Samsung Tizen)
+
+on:
+  push:
+    branches: [main, master, rebuild/paid-v1]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Android Phone & Android TV (APK + Native ExoPlayer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build Web Assets
+        run: |
+          npm install
+          npm run build
+      - name: Configure Capacitor Android & Inject Native ExoPlayer + AR TV Assets
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          mkdir -p android/app/src/main/res/xml
+          mkdir -p android/app/src/main/java/com/arstream/player
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r android-config/res/* android/app/src/main/res/
+          cp android-config/res/mipmap-xxxhdpi/ic_launcher.png android/app/src/main/res/drawable/ic_launcher_foreground.png 2>/dev/null || true
+          cp android-config/network_security_config.xml android/app/src/main/res/xml/network_security_config.xml
+          cp android-config/file_paths.xml android/app/src/main/res/xml/file_paths.xml
+          cp android-config/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp android-config/MainActivity.java android/app/src/main/java/com/arstream/player/MainActivity.java
+          cp android-config/NativeExoPlayerActivity.java android/app/src/main/java/com/arstream/player/NativeExoPlayerActivity.java
+          cp android-config/release-signing.gradle android/app/release-signing.gradle
+          cp android-config/exo-player.gradle android/app/exo-player.gradle
+          if ! grep -q "release-signing.gradle" android/app/build.gradle; then
+            echo "" >> android/app/build.gradle
+            echo "apply from: 'release-signing.gradle'" >> android/app/build.gradle
+          fi
+          if ! grep -q "exo-player.gradle" android/app/build.gradle; then
+            echo "apply from: 'exo-player.gradle'" >> android/app/build.gradle
+          fi
+          npx cap sync android
+      - name: Assemble Signed Release APK & AAB
+        working-directory: ./android
+        run: |
+          chmod +x gradlew
+          sed -i 's/versionCode [0-9]\+/versionCode 800/g; s/versionName "[^"]*"/versionName "8.0.0"/g' app/build.gradle || true
+          ./gradlew assembleRelease bundleRelease
+          mkdir -p ../release-output
+          cp app/build/outputs/apk/release/app-release.apk ../release-output/AR-TV-v8.0-ExoPlayer-Signed.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../release-output/AR-TV-v8.0-ExoPlayer.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 1-Android-APK-v8.0-ExoPlayer
+          path: release-output/AR-TV-v8.0-ExoPlayer-Signed.apk
+
+  build-windows-desktop:
+    name: Windows Desktop App (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build Web Bundle & Package Windows Portable EXE
+        shell: bash
+        run: |
+          npm install
+          npm run build
+          rm -rf desktop/web-dist
+          cp -r dist desktop/web-dist
+          cp public/icon-512.png desktop/icon.png
+          cd desktop
+          npm install
+          npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 2-Windows-Desktop-EXE-v8.0
+          path: desktop/dist-desktop/*.exe
+
+  build-smart-tvs:
+    name: LG webOS (.ipk) & Samsung Tizen (.wgt) & Web TV
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build Smart TV IIFE Bundle (file:// safe, zero ES modules) & Web TV
+        run: |
+          npm install
+          npm run build:tv
+          npm run build:web-tv
+      - name: Package LG webOS (.ipk)
+        run: |
+          npm install -g @webos-tools/cli
+          mkdir -p tv-build/lg
+          cp -r dist-tv/* tv-build/lg/
+          cp smart-tv/lg-webos/appinfo.json tv-build/lg/appinfo.json
+          cp smart-tv/lg-webos/icon.png tv-build/lg/icon.png
+          cp smart-tv/lg-webos/largeIcon.png tv-build/lg/largeIcon.png
+          cp smart-tv/lg-webos/splashBackground.png tv-build/lg/splashBackground.png
+          mkdir -p tv-release
+          ares-package tv-build/lg -o tv-release
+          mv tv-release/*.ipk tv-release/AR-TV-v8.0-LG-webOS.ipk
+      - name: Package & Sign Samsung Tizen (.wgt)
+        env:
+          TIZEN_AUTHOR_P12: ${{ secrets.TIZEN_AUTHOR_P12 }}
+          TIZEN_AUTHOR_PASS: ${{ secrets.TIZEN_AUTHOR_PASS }}
+          TIZEN_DISTRIBUTOR_P12: ${{ secrets.TIZEN_DISTRIBUTOR_P12 }}
+          TIZEN_DISTRIBUTOR_PASS: ${{ secrets.TIZEN_DISTRIBUTOR_PASS }}
+        run: |
+          mkdir -p tv-build/samsung tv-release
+          cp -r dist-tv/* tv-build/samsung/
+          cp smart-tv/samsung-tizen/config.xml tv-build/samsung/config.xml
+          cp smart-tv/samsung-tizen/icon.png tv-build/samsung/icon.png
+          if [ -n "$TIZEN_AUTHOR_P12" ] && [ -n "$TIZEN_AUTHOR_PASS" ] && [ -n "$TIZEN_DISTRIBUTOR_P12" ] && [ -n "$TIZEN_DISTRIBUTOR_PASS" ]; then
+            echo "🔐 Signing Samsung Tizen .wgt using GitHub Secrets..."
+            mkdir -p tizen-certs
+            echo "$TIZEN_AUTHOR_P12" | base64 -d > tizen-certs/author.p12
+            echo "$TIZEN_DISTRIBUTOR_P12" | base64 -d > tizen-certs/distributor.p12
+            npm install -g @tizen/cli || true
+            if command -v tizen >/dev/null 2>&1; then
+              tizen security-profiles add -n artv -a "$PWD/tizen-certs/author.p12" -p "$TIZEN_AUTHOR_PASS" -d "$PWD/tizen-certs/distributor.p12" -dp "$TIZEN_DISTRIBUTOR_PASS"
+              tizen package -t wgt -s artv -o "$PWD/tv-release" -- "$PWD/tv-build/samsung"
+              mv tv-release/*.wgt tv-release/AR-TV-v8.0-Samsung-Tizen.wgt
+            else
+              echo "::warning::Tizen CLI unavailable in runner — packaging unsigned .wgt for emulator testing."
+              (cd tv-build/samsung && zip -r ../../tv-release/AR-TV-v8.0-Samsung-Tizen.wgt .)
+            fi
+          else
+            echo "::warning::TIZEN_* GitHub Secrets not configured! Building UNSIGNED .wgt for Emulator/Testing ONLY (add TIZEN_AUTHOR_P12, TIZEN_AUTHOR_PASS, TIZEN_DISTRIBUTOR_P12, TIZEN_DISTRIBUTOR_PASS to sign for Samsung Seller Office)."
+            (cd tv-build/samsung && zip -r ../../tv-release/AR-TV-v8.0-Samsung-Tizen.wgt .)
+          fi
+      - name: Verify Smart TV Packages (No ES Modules, Exact Icons, Manifests & Signatures)
+        run: |
+          npm run verify:tv
+      - name: Zip Web TV Bundle for cPanel
+        run: |
+          (cd dist-web-tv && zip -r ../tv-release/AR-TV-v8.0-Web-TV-cPanel.zip . .htaccess)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3-LG-webOS-IPK-v8.0
+          path: tv-release/AR-TV-v8.0-LG-webOS.ipk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4-Samsung-Tizen-WGT-v8.0
+          path: tv-release/AR-TV-v8.0-Samsung-Tizen.wgt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 5-Web-TV-cPanel-v8.0
+          path: tv-release/AR-TV-v8.0-Web-TV-cPanel.zip

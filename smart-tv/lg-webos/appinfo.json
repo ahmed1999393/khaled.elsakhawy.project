@@ -1,0 +1,21 @@
+{
+  "id": "com.artv.streamplayer",
+  "version": "8.0.0",
+  "vendor": "AR TV",
+  "type": "web",
+  "main": "index.html",
+  "title": "AR TV Player",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "splashBackground": "splashBackground.png",
+  "bgColor": "#070914",
+  "iconColor": "#070914",
+  "resolution": "1920x1080",
+  "handlesRelaunch": true,
+  "disableBackHistoryAPI": true,
+  "requiredPermissions": [
+    "time.query",
+    "activity.operation"
+  ],
+  "requiredACG": []
+}

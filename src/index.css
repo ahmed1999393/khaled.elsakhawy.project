@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --ar-bg-deep: #070914;
+  --ar-surface: #101528;
+  --ar-surface-elevated: #171e38;
+  --ar-gold: #f59e0b;
+  --ar-gold-bright: #fbbf24;
+  --ar-cyan: #22d3ee;
+  --ar-focus-ring: rgba(245, 158, 11, 0.36);
+  --ar-focus-glow: rgba(245, 158, 11, 0.48);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ar-bg-deep);
+  font-family: 'Cairo', 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  color-scheme: dark;
+}
+
+/* Cinema Dark Background — layered ambient gradients, ZERO backdrop-filter (webOS 4 safe) */
+.ar-crimson-bg {
+  background-color: #070914;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(245, 158, 11, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 92%, rgba(225, 29, 72, 0.14), transparent 60%),
+    linear-gradient(145deg, #170812 0%, #0b0e1e 52%, #060812 100%);
+}
+
+/* High-Contrast Light Background — solid/gradient, ZERO backdrop-filter */
+.ar-light-bg {
+  background-color: #fbf5ef;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(245, 158, 11, 0.16), transparent 60%),
+    linear-gradient(145deg, #fffaf4 0%, #f6ebe0 58%, #efe0d1 100%);
+}
+
+/* Elevated Solid Surfaces (Chromium 53 / webOS 4 safe — zero blur overhead) */
+.ar-glass {
+  background: rgba(14, 18, 34, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.ar-glass-light {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(234, 88, 12, 0.25);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+.ar-surface-card {
+  background: linear-gradient(180deg, rgba(23, 30, 56, 0.96) 0%, rgba(12, 16, 32, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ar-osd-bar {
+  background: linear-gradient(180deg, rgba(7, 9, 20, 0.92) 0%, rgba(7, 9, 20, 0.68) 70%, rgba(7, 9, 20, 0) 100%);
+}
+
+.ar-osd-bar-bottom {
+  background: linear-gradient(0deg, rgba(7, 9, 20, 0.95) 0%, rgba(7, 9, 20, 0.72) 70%, rgba(7, 9, 20, 0) 100%);
+}
+
+/* Unified LG & Samsung Mandatory Selection Effect (D-Pad + Magic Remote Hover) — GPU transform/opacity only */
+.tv-focusable {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, border-color 0.16s ease;
+  will-change: transform;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.tv-focusable:focus-visible,
+.tv-focusable:focus,
+.tv-remote-focused,
+.tv-focusable:hover {
+  outline: 3px solid var(--ar-gold-bright) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px var(--ar-focus-ring), 0 12px 32px var(--ar-focus-glow);
+  z-index: 25;
+}
+
+.tv-focusable:focus-visible,
+.tv-focusable:focus,
+.tv-remote-focused,
+.tv-focusable:hover {
+  transform: scale(1.06);
+}
+
+/* Subtle top specular rim on Hero Tiles */
+.ar-tile-rim {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 38px rgba(0, 0, 0, 0.42);
+}
+
+/* Smooth GPU-only Page Transition (220ms fade + slide, zero blur/scale) */
+@keyframes arPageEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.ar-page-enter {
+  animation: arPageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth Modal Transition (180ms fade + slideY, zero blur) */
+@keyframes arModalEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ar-modal-enter {
+  animation: arModalEnter 0.18s ease-out forwards;
+}
+
+/* Skeleton Loader (opacity-only pulse — zero layout thrash) */
+@keyframes arSkeletonPulse {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.68; }
+}
+
+.ar-skeleton {
+  background-color: rgba(255, 255, 255, 0.13);
+  animation: arSkeletonPulse 1.35s ease-in-out infinite;
+}
+
+/* Scrollbar */
+.ar-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.ar-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 9999px;
+}
+.ar-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.78), rgba(34, 211, 238, 0.68));
+  border-radius: 9999px;
+}
+
+/* Fix Smart TV WebView native white button background */
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: transparent;
+}
+
+/* Large TV Text Mode */
+html.ar-large-text { font-size: 118% !important; }
+
+/* Lightweight Logo Startup Intro (0.85s — GPU transform/opacity only) */
+@keyframes arLogoIntro {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes arHaloFade {
+  0% { opacity: 0.14; transform: scale(0.86); }
+  100% { opacity: 0.42; transform: scale(1.06); }
+}
+
+.ar-logo-3d {
+  animation: arLogoIntro 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.ar-halo-3d {
+  animation: arHaloFade 0.85s ease-out forwards;
+  will-change: transform, opacity;
+}

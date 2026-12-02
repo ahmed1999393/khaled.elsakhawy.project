@@ -1,0 +1,40 @@
+{
+  "name": "ar-stream-player",
+  "private": true,
+  "version": "8.0.0",
+  "description": "AR TV Player - Paid Smart Hybrid IPTV, EPG Timeline & Xtream Codes Player for LG webOS, Samsung Tizen & Android APK",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cap:assets": "npx @capacitor/assets generate --android",
+    "cap:sync": "vite build && npx cap sync android",
+    "cap:open": "npx cap open android",
+    "build:tv": "BUILD_TARGET=tv vite build",
+    "build:web-tv": "BUILD_TARGET=tv vite build --outDir dist-web-tv && node scripts/build-web-tv.mjs",
+    "verify:tv": "node scripts/verify-tv-packages.mjs",
+    "build:icons": "node scripts/build-icons.mjs",
+    "verify:focus": "node scripts/verify-focus-order.mjs",
+    "capture:screenshots": "node scripts/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/splash-screen": "^6.0.3",
+    "hls.js": "^1.5.17",
+    "lucide-react": "^0.454.0",
+    "mpegts.js": "^1.8.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "vite": "^5.4.10"
+  }
+}
