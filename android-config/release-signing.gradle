@@ -1,0 +1,27 @@
+// AR Stream Player — Automated Gradle Release Signing Configuration
+// android-config/release-signing.gradle
+// يتم تضمين هذا الملف تلقائياً في android/app/build.gradle لتوقيع نسخة Release النهائية
+
+android {
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("AR_KEYSTORE_PATH") ?: "${rootDir}/../android-config/ar-stream-release.jks"
+            storeFile file(ksPath)
+            storePassword System.getenv("AR_KEYSTORE_PASSWORD") ?: "ARStream2026!"
+            keyAlias System.getenv("AR_KEY_ALIAS") ?: "arstream_release"
+            keyPassword System.getenv("AR_KEY_PASSWORD") ?: "ARStream2026!"
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
+            debuggable false
+        }
+    }
+}

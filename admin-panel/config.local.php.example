@@ -1,0 +1,12 @@
+<?php
+return [
+    'db_path' => __DIR__ . '/data/artv_paid.sqlite',
+    'admin_api_secret' => 'REPLACE_WITH_NEW_64_CHAR_RANDOM_SECRET',
+    'admin_panel_user' => 'admin',
+    // Generate hash via: php -r "echo password_hash('YOUR_STRONG_PASSWORD', PASSWORD_DEFAULT);"
+    'admin_panel_pass_hash' => 'REPLACE_WITH_PASSWORD_HASH',
+    'paymentwall_project_key' => '[[TODO: PAYMENTWALL_PROJECT_KEY]]',
+    'paymentwall_secret_key' => '[[TODO: PAYMENTWALL_SECRET_KEY]]',
+    'paymentwall_widget_code' => 'p1_1',
+    'allow_insecure_local' => false,
+];
